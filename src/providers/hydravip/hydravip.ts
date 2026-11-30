@@ -156,7 +156,11 @@ export class HydraVipProvider extends BaseProvider {
             return {
                 sources: [
                     {
-                        url: this.createProxyUrl(relay.href, headers),
+                        // Keep the internal media relay and the exact signed URL
+                        // inside it. The absolute proxy helper unwraps ?url= links.
+                        url:
+                            BaseProvider.getProxyBaseUrl() +
+                            this.createRelativeProxyUrl(relay.href, headers),
                         type: 'hls',
                         quality: manifest.quality,
                         audioTracks:
