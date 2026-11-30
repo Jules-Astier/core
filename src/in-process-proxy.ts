@@ -59,7 +59,11 @@ type FrameworkReply = {
 };
 
 type Middleware = {
-    errorHandler: (error: unknown, request: unknown, reply: unknown) => Promise<unknown>;
+    errorHandler: (
+        error: unknown,
+        request: unknown,
+        reply: unknown
+    ) => Promise<unknown>;
     requestLogger: (request: unknown, reply: unknown, done: () => void) => void;
     validateContentType: (request: unknown, reply: unknown) => Promise<unknown>;
 };
@@ -113,7 +117,9 @@ export async function createInProcessProxy(
         }
     ).proxyController;
     if (typeof controller?.proxy !== 'function') {
-        throw new Error('The framework has no proxy controller to call in-process');
+        throw new Error(
+            'The framework has no proxy controller to call in-process'
+        );
     }
     const corsHeaders: Record<string, string> = {};
     if (typeof cors.origin === 'string')
@@ -133,12 +139,15 @@ export async function createInProcessProxy(
     }) {
         method = method.toUpperCase();
         if (method !== 'GET' && method !== 'HEAD') {
-            throw new TypeError('The in-process proxy answers GET and HEAD only');
+            throw new TypeError(
+                'The in-process proxy answers GET and HEAD only'
+            );
         }
         const query = search.startsWith('?') ? search.slice(1) : search;
         const requestHeaders: Record<string, string> = {};
         for (const [name, value] of Object.entries(headers)) {
-            if (value !== undefined) requestHeaders[name.toLowerCase()] = String(value);
+            if (value !== undefined)
+                requestHeaders[name.toLowerCase()] = String(value);
         }
         const request = {
             id: randomUUID(),
