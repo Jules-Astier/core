@@ -16,17 +16,24 @@ const replacement = `        // Saucy: normalize Range once; Fetch otherwise joi
         const rangeHeader = suppliedHeaders['range'] ?? suppliedHeaders['Range'] ?? Object.entries(suppliedHeaders).find(([key]) => key.toLowerCase() === 'range')?.[1];
         const headers = Object.fromEntries(Object.entries(suppliedHeaders).filter(([key]) => key.toLowerCase() !== 'range'));
         if (rangeHeader) headers.Range = rangeHeader;`;
+const decoderOriginal = `            const decoded = decodeURIComponent(encodedData);`;
+const decoderReplacement = `            // Source validation reads JSON from URLSearchParams, which already decoded it.
+            const decoded = encodedData.trimStart().startsWith('{') ? encodedData : decodeURIComponent(encodedData);`;
 const sha = (s) => createHash('sha256').update(s).digest('hex');
 export function patchFrameworkRanges(source) {
-    if (known.has(sha(source)) && source.split(original).length === 2)
-        return source.replace(original, replacement);
+    const unmodified = source
+        .replace(replacement, original)
+        .replace(decoderReplacement, decoderOriginal);
     if (
-        source.split(replacement).length === 2 &&
-        known.has(sha(source.replace(replacement, original)))
+        known.has(sha(unmodified)) &&
+        unmodified.split(original).length === 2 &&
+        unmodified.split(decoderOriginal).length === 2
     )
-        return source;
+        return unmodified
+            .replace(original, replacement)
+            .replace(decoderOriginal, decoderReplacement);
     throw new Error(
-        'Unrecognized pinned framework proxy bytes; Range overlay refused'
+        'Unrecognized pinned framework proxy bytes; compatibility overlay refused'
     );
 }
 const controllerDigest =

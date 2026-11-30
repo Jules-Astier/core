@@ -10,7 +10,7 @@ import { createServer, request as httpRequest } from 'node:http';
 import { once } from 'node:events';
 import type { AddressInfo } from 'node:net';
 import { Readable } from 'node:stream';
-import { OMSSServer } from '@omss/framework';
+import { OMSSServer, ProxyService } from '@omss/framework';
 import { createInProcessProxy } from '../src/in-process-proxy.js';
 import { createCineProProxy } from '../src/app.js';
 import { streamPatterns } from '../src/streamPatterns.js';
@@ -137,6 +137,24 @@ async function bodyOf(body: Buffer | Readable | null): Promise<Buffer> {
     for await (const chunk of body) chunks.push(chunk);
     return Buffer.concat(chunks);
 }
+
+test('source validation preserves the nested signed media URL', () => {
+    const relay = new URL('/verify-encoded-relay', 'http://headlessvidx:3202');
+    relay.searchParams.set('url', INNER_SIGNED_FIXTURE);
+    const payload = { url: relay.href, headers: { Accept: '*/*' } };
+    const source = new URL('/v1/proxy', 'http://cinepro:3000');
+    source.searchParams.set('data', JSON.stringify(payload));
+
+    // SourceService extracts the query with URLSearchParams before validation.
+    assert.deepEqual(
+        ProxyService.decodeProxyData(source.searchParams.get('data')!),
+        payload
+    );
+    assert.deepEqual(
+        ProxyService.decodeProxyData(encodeURIComponent(JSON.stringify(payload))),
+        payload
+    );
+});
 
 test('the in-process proxy answers exactly as the HTTP route', async (t) => {
     upstream.listen(0, '127.0.0.1');
