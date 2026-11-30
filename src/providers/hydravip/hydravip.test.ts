@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { BaseProvider } from '@omss/framework';
 import type {
     ProviderMediaObject,
     ProviderResult,
@@ -79,6 +80,11 @@ function fixture({
 }
 
 test('resolves the exact canonical series and emits the native HLS master with audio metadata', async () => {
+    // Enable the proxy URL cleaning that the CinePro app configures.
+    BaseProvider.setGlobalProxyConfig({
+        knownThirdPartyProxies: {},
+        streamPatterns: []
+    });
     const { provider, calls } = fixture();
     assert.equal(provider.enabled, true);
     assert.deepEqual(provider.capabilities.supportedContentTypes, ['tv']);
