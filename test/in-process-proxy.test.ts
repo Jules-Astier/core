@@ -24,9 +24,18 @@ const MP4 = Buffer.alloc(200_000, 0);
 for (let i = 0; i < MP4.length; i++) MP4[i] = (i * 13 + 1) & 0xff;
 
 let upstreamClosedEarly = 0;
+const INNER_SIGNED_FIXTURE = 'https://cdn.example.test/video.m3u8?sig=a%2Bb%25&part=1';
 const upstream = createServer((req, res) => {
     const url = new URL(req.url ?? '/', 'http://x');
-    if (url.pathname === '/seg.ts') {
+    if (url.pathname === '/verify-encoded-relay') {
+        const preserved =
+            [...url.searchParams.keys()].length === 1 &&
+            url.searchParams.get('url') === INNER_SIGNED_FIXTURE;
+        res.writeHead(preserved ? 200 : 400, {
+            'Content-Type': 'text/plain'
+        });
+        res.end(preserved ? 'preserved' : 'invalid nested URL');
+    } else if (url.pathname === '/seg.ts') {
         res.writeHead(200, {
             'Content-Type': 'video/mp2t',
             'Content-Length': SEGMENT.length,
@@ -167,7 +176,10 @@ test('the in-process proxy answers exactly as the HTTP route', async (t) => {
     const data = (url: string, extra: Record<string, unknown> = {}) =>
         '?data=' + encodeURIComponent(JSON.stringify({ url, headers: { Referer: 'https://x.test/' }, ...extra }));
     const base = { accept: '*/*', 'user-agent': 'node', 'accept-encoding': 'identity' };
+    const nestedRelay = new URL('/verify-encoded-relay', upstreamUrl);
+    nestedRelay.searchParams.set('url', INNER_SIGNED_FIXTURE);
     const cases: [string, string, string, Record<string, string>][] = [
+        ['nested relay URL', 'GET', data(nestedRelay.href), base],
         ['segment', 'GET', data(`${upstreamUrl}/seg.ts`), base],
         ['segment HEAD', 'HEAD', data(`${upstreamUrl}/seg.ts`), base],
         ['playlist (rewritten)', 'GET', data(`${upstreamUrl}/index.m3u8`), base],
@@ -191,6 +203,10 @@ test('the in-process proxy answers exactly as the HTTP route', async (t) => {
     try {
         for (const [name, method, search, headers] of cases) {
             const http = await viaHttp(port, method, `/v1/proxy${search}`, headers);
+            if (name === 'nested relay URL') {
+                assert.equal(http.status, 200);
+                assert.equal(http.body.toString(), 'preserved');
+            }
             for (const [kind, call] of [
                 ['in-process', proxy],
                 ['createCineProProxy', alone.proxy]
