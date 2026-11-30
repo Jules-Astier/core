@@ -83,7 +83,8 @@ export class VixSrcProvider extends BaseProvider {
         this.fetchImpl = dependencies.fetch ?? fetch;
         this.now = dependencies.now ?? Date.now;
         const vixSrcPlayerBase =
-            dependencies.headlessVidXBaseUrl ?? env.VIXSRC_HEADLESSVIDX_BASE_URL;
+            dependencies.headlessVidXBaseUrl ??
+            env.VIXSRC_HEADLESSVIDX_BASE_URL;
         this.headlessVidXBaseUrl =
             vixSrcPlayerBase ?? env.CINEPRO_HEADLESSVIDX_BASE_URL;
         const resolutionMode =
