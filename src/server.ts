@@ -4,7 +4,6 @@
 import 'dotenv/config';
 import { createCinePro } from './app.js';
 
-
 async function main() {
     const app = await createCinePro();
     await app.listen();

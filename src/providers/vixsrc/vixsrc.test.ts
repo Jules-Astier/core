@@ -324,16 +324,24 @@ test('sends TV and movie identities to the public player and returns direct HLS'
     });
 });
 
-test('defaults to enabled and chooses the sidecar only for the stock origin', async () => {
+test('defaults to enabled and requires a VixSrc opt-in for the sidecar', async () => {
     const shared = { CINEPRO_HEADLESSVIDX_BASE_URL: HEADLESSVIDX_BASE_URL };
     const cases = [
         { environment: {}, expected: `${PUBLIC_BASE_URL}/api/tv/1396/1/1` },
         {
             environment: shared,
+            expected: `${PUBLIC_BASE_URL}/api/tv/1396/1/1`
+        },
+        {
+            environment: { ...shared, VIXSRC_RESOLUTION_MODE: 'public-player' },
             expected: `${HEADLESSVIDX_BASE_URL}/public-player/vixsrc`
         },
         {
-            environment: { ...shared, VIXSRC_RESOLUTION_MODE: 'legacy' },
+            environment: {
+                ...shared,
+                VIXSRC_HEADLESSVIDX_BASE_URL: HEADLESSVIDX_BASE_URL,
+                VIXSRC_RESOLUTION_MODE: 'legacy'
+            },
             expected: `${PUBLIC_BASE_URL}/api/tv/1396/1/1`
         },
         {
@@ -376,7 +384,10 @@ test('defaults to enabled and chooses the sidecar only for the stock origin', as
 test('checks the selected sidecar without probing the legacy origin', async () => {
     const calls: Array<{ url: string; init?: RequestInit }> = [];
     const provider = new VixSrcProvider({
-        environment: { CINEPRO_HEADLESSVIDX_BASE_URL: HEADLESSVIDX_BASE_URL },
+        environment: {
+            CINEPRO_HEADLESSVIDX_BASE_URL: HEADLESSVIDX_BASE_URL,
+            VIXSRC_RESOLUTION_MODE: 'public-player'
+        },
         fetch: async (input, init) => {
             calls.push({ url: String(input), init });
             return new Response(null, { status: 200 });

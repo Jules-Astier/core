@@ -1,14 +1,17 @@
 # VixSrc egress runbook
 
-VixSrc is enabled by default. Set `VIXSRC_ENABLED=false` to disable it. On
-the default public origin, CinePro uses the public-player service when
-`CINEPRO_HEADLESSVIDX_BASE_URL` or `VIXSRC_HEADLESSVIDX_BASE_URL` is configured.
-The provider-specific origin has priority. Set `VIXSRC_RESOLUTION_MODE=legacy`
-to use the legacy API explicitly. A custom `VIXSRC_BASE_URL` also uses the
-legacy API by default.
+VixSrc is enabled by default and uses the legacy API. Set
+`VIXSRC_ENABLED=false` to disable it. To use the public-player route with a
+browser that supports H.264/AAC, set `VIXSRC_RESOLUTION_MODE=public-player`
+and provide a shared or VixSrc-specific service origin. On the default public
+origin, setting `VIXSRC_HEADLESSVIDX_BASE_URL` also opts in and takes priority
+over the shared origin. Set `VIXSRC_RESOLUTION_MODE=legacy` to force the
+legacy API.
 
-The public-player route passed the staged Saucy playlist and video segment
-checks on Paul for *Stick* S2E5 and *Chicago Fire* S1E1.
+The public-player route passed staged Saucy playback checks on Paul for
+*Stick* S2E5 and *Chicago Fire* S1E1 using a separately installed browser.
+The Chromium builds bundled with HeadlessVidX 0.1.4 lacked H.264/AAC
+support in a later check.
 
 ## Earlier legacy API and egress findings
 

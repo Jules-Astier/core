@@ -82,17 +82,18 @@ export class VixSrcProvider extends BaseProvider {
         };
         this.fetchImpl = dependencies.fetch ?? fetch;
         this.now = dependencies.now ?? Date.now;
-        this.headlessVidXBaseUrl =
+        const vixSrcPlayerBase =
             dependencies.headlessVidXBaseUrl ??
-            env.VIXSRC_HEADLESSVIDX_BASE_URL ??
-            env.CINEPRO_HEADLESSVIDX_BASE_URL;
+            env.VIXSRC_HEADLESSVIDX_BASE_URL;
+        this.headlessVidXBaseUrl =
+            vixSrcPlayerBase ?? env.CINEPRO_HEADLESSVIDX_BASE_URL;
         const resolutionMode =
             dependencies.resolutionMode ?? env.VIXSRC_RESOLUTION_MODE;
         this.usePublicPlayer =
             resolutionMode === 'public-player' ||
             (resolutionMode === undefined &&
                 this.BASE_URL === DEFAULT_BASE_URL &&
-                Boolean(this.headlessVidXBaseUrl?.trim()));
+                Boolean(vixSrcPlayerBase?.trim()));
     }
 
     async getMovieSources(media: ProviderMediaObject): Promise<ProviderResult> {
