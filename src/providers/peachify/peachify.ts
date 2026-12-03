@@ -1,3 +1,4 @@
+import { withSourceSubtitles } from '../../utils/source-subtitles.js';
 import { BaseProvider } from '@omss/framework';
 import type {
     ProviderCapabilities,
@@ -214,7 +215,11 @@ export class PeachifyProvider extends BaseProvider {
             format: 'vtt'
         }));
 
-        return { sources, subtitles, diagnostics: [] };
+        return {
+            sources: sources.map((source) => withSourceSubtitles(source, subtitles)),
+            subtitles,
+            diagnostics: []
+        };
     }
 
     /**

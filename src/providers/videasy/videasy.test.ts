@@ -3,7 +3,8 @@ import test from 'node:test';
 import type {
     ProviderMediaObject,
     ProviderResult,
-    SourceType
+    SourceType,
+    Subtitle
 } from '@omss/framework';
 import type { IdentifiedSource } from '../../provider-identity.js';
 import {
@@ -212,6 +213,28 @@ test('constructs current movie and TV parameters without exposing the seed', asy
     assert.equal(tvRequest.searchParams.get('seasonId'), '1');
     assert.equal(tvRequest.searchParams.get('episodeId'), '1');
     assert.equal(tvRequest.searchParams.has('year'), false);
+});
+
+test('matches standalone captions to their video leaf, not other mirrors', async () => {
+    const result = await fixtureProvider().provider.getMovieSources(movie);
+    const sources = result.sources as (IdentifiedSource & {
+        subtitles?: Subtitle[];
+    })[];
+    const mediaUrl = (url: string) =>
+        new URL(JSON.parse(new URL(url).searchParams.get('data')!).url);
+    let matched = 0;
+    for (const source of sources) {
+        const video = mediaUrl(source.url);
+        if (source.upstreamId === 'videasy:hdmovie' || video.pathname.endsWith('/hls.m3u8')) {
+            assert.equal(source.subtitles, undefined);
+            continue;
+        }
+        assert.equal(source.subtitles?.length, 1);
+        assert.equal(mediaUrl(source.subtitles![0].url).pathname,
+            video.pathname.replace(/\/master\.m3u8$/, '.vtt'));
+        matched++;
+    }
+    assert.ok(matched > 1);
 });
 
 test('refreshes an expired seed exactly once after a 401', async () => {

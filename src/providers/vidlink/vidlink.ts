@@ -1,9 +1,12 @@
+import { withSourceSubtitles } from '../../utils/source-subtitles.js';
 import { BaseProvider } from '@omss/framework';
 import type {
     ProviderCapabilities,
     ProviderMediaObject,
     ProviderResult,
+    Source,
     SourceType,
+    Subtitle,
     SubtitleFormat
 } from '@omss/framework';
 
@@ -73,9 +76,19 @@ export class VidLinkProvider extends BaseProvider {
                 throw new Error('No playlist returned');
             }
 
+            const subtitles: Subtitle[] = (data.stream?.captions ?? [])
+                .filter((caption) => Boolean(caption.url))
+                .map((caption) => ({
+                    url: this.createProxyUrl(caption.url!, this.HEADERS),
+                    label: caption.language ?? 'Unknown',
+                    format: this.inferSubtitleFormat(
+                        caption.type,
+                        caption.url!
+                    )
+                }));
             return {
                 sources: [
-                    {
+                    withSourceSubtitles<Source>({
                         url: this.createProxyUrl(playlist, this.HEADERS),
                         type: this.inferSourceType(data.stream?.type, playlist),
                         quality: 'Auto',
@@ -89,18 +102,9 @@ export class VidLinkProvider extends BaseProvider {
                             id: this.id,
                             name: this.name
                         }
-                    }
+                    }, subtitles)
                 ],
-                subtitles: (data.stream?.captions ?? [])
-                    .filter((caption) => Boolean(caption.url))
-                    .map((caption) => ({
-                        url: this.createProxyUrl(caption.url!, this.HEADERS),
-                        label: caption.language ?? 'Unknown',
-                        format: this.inferSubtitleFormat(
-                            caption.type,
-                            caption.url!
-                        )
-                    })),
+                subtitles,
                 diagnostics: []
             };
         } catch (error) {

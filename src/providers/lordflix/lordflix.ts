@@ -1,3 +1,4 @@
+import { withSourceSubtitles } from '../../utils/source-subtitles.js';
 import { BaseProvider } from '@omss/framework';
 import type {
     ProviderCapabilities,
@@ -138,8 +139,15 @@ export class LordFlixProvider extends BaseProvider {
             return null;
         }
 
+        const subtitles: Subtitle[] = (stream.captions ?? [])
+            .filter((caption) => Boolean(caption.url))
+            .map((caption) => ({
+                url: this.createProxyUrl(caption.url!, this.HEADERS),
+                label: caption.language ?? `${server} subtitle`,
+                format: this.inferSubtitleFormat(caption.type, caption.url!)
+            }));
         return {
-            source: {
+            source: withSourceSubtitles<Source>({
                 url: this.createProxyUrl(stream.playlist, this.HEADERS),
                 type: 'hls',
                 quality: 'Auto',
@@ -153,14 +161,8 @@ export class LordFlixProvider extends BaseProvider {
                     id: `${this.id}:${server.toLowerCase()}`,
                     name: `${this.name} ${server}`
                 }
-            },
-            subtitles: (stream.captions ?? [])
-                .filter((caption) => Boolean(caption.url))
-                .map((caption) => ({
-                    url: this.createProxyUrl(caption.url!, this.HEADERS),
-                    label: caption.language ?? `${server} subtitle`,
-                    format: this.inferSubtitleFormat(caption.type, caption.url!)
-                }))
+            }, subtitles),
+            subtitles
         };
     }
 

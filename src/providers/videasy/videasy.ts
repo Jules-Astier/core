@@ -1,3 +1,4 @@
+import { withSourceSubtitles } from '../../utils/source-subtitles.js';
 import { BaseProvider } from '@omss/framework';
 import type {
     ProviderCapabilities,
@@ -200,7 +201,11 @@ export class VideasyProvider extends BaseProvider {
                 format: 'vtt' as const
             }));
 
-        return { sources, subtitles, diagnostics: [] };
+        return {
+            sources: sources.map((source) => withSourceSubtitles(source, subtitles)),
+            subtitles,
+            diagnostics: []
+        };
     }
 
     // builds query params — title passed as plain string, URLSearchParams handles encoding

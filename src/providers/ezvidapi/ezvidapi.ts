@@ -1,3 +1,4 @@
+import { withSourceSubtitles } from '../../utils/source-subtitles.js';
 import { BaseProvider } from '@omss/framework';
 import type {
     ProviderCapabilities,
@@ -187,8 +188,21 @@ export class EzVidApiProvider extends BaseProvider {
             data.provider?.trim() ||
             provider.displayLabel ||
             responseLeaf.label;
+        const subtitles: Subtitle[] = (data.subtitles ?? [])
+            .filter((subtitle) => Boolean(subtitle.url))
+            .map((subtitle) => ({
+                url: this.createProxyUrl(subtitle.url!, this.HEADERS),
+                label:
+                    subtitle.label ??
+                    subtitle.language ??
+                    `${displayLabel} subtitle`,
+                format: this.inferSubtitleFormat(
+                    subtitle.format,
+                    subtitle.url!
+                )
+            }));
         return {
-            source: {
+            source: withSourceSubtitles<IdentifiedSource>({
                 url: this.createProxyUrl(data.stream_url, this.HEADERS),
                 type: this.inferSourceType(data.stream_type, data.stream_url),
                 quality: 'Auto',
@@ -204,20 +218,8 @@ export class EzVidApiProvider extends BaseProvider {
                 },
                 providerFamilyId: EZVIDAPI_FAMILY_ID,
                 upstreamId: responseLeaf.id
-            },
-            subtitles: (data.subtitles ?? [])
-                .filter((subtitle) => Boolean(subtitle.url))
-                .map((subtitle) => ({
-                    url: this.createProxyUrl(subtitle.url!, this.HEADERS),
-                    label:
-                        subtitle.label ??
-                        subtitle.language ??
-                        `${displayLabel} subtitle`,
-                    format: this.inferSubtitleFormat(
-                        subtitle.format,
-                        subtitle.url!
-                    )
-                }))
+            }, subtitles),
+            subtitles
         };
     }
 

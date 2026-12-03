@@ -1,3 +1,4 @@
+import { withSourceSubtitles } from '../../utils/source-subtitles.js';
 import { BaseProvider } from '@omss/framework';
 import type {
     Diagnostic,
@@ -359,9 +360,10 @@ export class VidNestProvider extends BaseProvider {
         const handler = this.handlers[key];
         const root = handler.parse(data);
 
+        const subtitles = handler.mapSubtitles(root);
         return {
-            sources: handler.mapSources(root),
-            subtitles: handler.mapSubtitles(root)
+            sources: handler.mapSources(root).map((source) => withSourceSubtitles(source, subtitles)),
+            subtitles
         };
     }
 

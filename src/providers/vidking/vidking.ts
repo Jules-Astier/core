@@ -1,3 +1,4 @@
+import { withSourceSubtitles } from '../../utils/source-subtitles.js';
 import { BaseProvider } from '@omss/framework';
 import type {
     Diagnostic,
@@ -146,10 +147,17 @@ export class VidKingProvider extends BaseProvider {
                         result.status === 'fulfilled'
                 )
                 .map(({ value }) => value);
-            const sources = successful.flatMap(({ leaf, response }) =>
-                this.mapSources(leaf, response.sources ?? [])
-            );
-            const subtitles = this.mapSubtitles(successful);
+            const subtitleMap = new Map<string, Subtitle>();
+            const sources = successful.flatMap(({ leaf, response }) => {
+                const captions = (response.subtitles ?? [])
+                    .map((input) => this.mapSubtitle(input))
+                    .filter((subtitle): subtitle is Subtitle => subtitle !== null);
+                for (const caption of captions)
+                    if (!subtitleMap.has(caption.url)) subtitleMap.set(caption.url, caption);
+                const matchingSources = this.mapSources(leaf, response.sources ?? []);
+                return matchingSources.map((source) => withSourceSubtitles(source, captions));
+            });
+            const subtitles = [...subtitleMap.values()];
             const failures = settled.length - successful.length;
             const diagnostics: Diagnostic[] = [];
             if (failures > 0) {
@@ -281,19 +289,6 @@ export class VidKingProvider extends BaseProvider {
                 )
             ];
         });
-    }
-
-    private mapSubtitles(results: LeafResult[]): Subtitle[] {
-        const subtitles = new Map<string, Subtitle>();
-        for (const { response } of results) {
-            for (const input of response.subtitles ?? []) {
-                const mapped = this.mapSubtitle(input);
-                if (mapped && !subtitles.has(mapped.url)) {
-                    subtitles.set(mapped.url, mapped);
-                }
-            }
-        }
-        return [...subtitles.values()];
     }
 
     private mapSubtitle(input: VidKingSubtitle): Subtitle | null {
