@@ -3,6 +3,7 @@ import type { ProviderCapabilities, ProviderMediaObject, ProviderResult } from '
 import { parseHeadlessVidXOrigin } from '../headlessvidx-origin.js';
 
 const PLAYER_PATH = '/public-player/321movies';
+const MEDIA_PATH = `${PLAYER_PATH}/media`;
 const MEDIA_ORIGIN = 'https://famashi.hybrows.workers.dev';
 const HLS_ACCEPT = 'application/vnd.apple.mpegurl,application/x-mpegURL,*/*';
 const MAX_RESPONSE_BYTES = 16 * 1024;
@@ -56,9 +57,12 @@ export class Movies321Provider extends BaseProvider {
             if (!url || url.origin !== MEDIA_ORIGIN || url.username || url.password ||
                 url.hash || url.href.length > 8192) return this.empty('unexpected HLS origin');
 
+            const relay = new URL(MEDIA_PATH, this.playerOrigin);
+            relay.searchParams.set('url', url.href);
             return {
                 sources: [{
-                    url: this.createProxyUrl(url.href, { Accept: HLS_ACCEPT }),
+                    url: BaseProvider.getProxyBaseUrl() +
+                        this.createRelativeProxyUrl(relay.href, { Accept: HLS_ACCEPT }),
                     type: 'hls',
                     quality: 'Auto',
                     audioTracks: [{ language: 'und', label: 'Unknown audio' }],

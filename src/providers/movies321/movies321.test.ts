@@ -32,7 +32,12 @@ test('sends the exact episode and proxies the verified HLS URL', async () => {
     const result = await provider.getTVSources(identity);
     assert.equal(result.sources.length, 1);
     assertProviderResultContract(result, { providerId: '321movies', allowedTypes: ['hls'] });
-    assert.ok(result.sources[0].url.includes(encodeURIComponent(playlistUrl)));
+    const proxied = new URL(result.sources[0].url);
+    const proxyData = proxied.searchParams.get('data');
+    assert.ok(proxyData);
+    const relay = new URL(JSON.parse(proxyData).url);
+    assert.equal(relay.pathname, '/public-player/321movies/media');
+    assert.equal(relay.searchParams.get('url'), playlistUrl);
 });
 
 test('requires opt-in and rejects malformed, blocked, or foreign results', async () => {
