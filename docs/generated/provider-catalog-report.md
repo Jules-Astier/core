@@ -4,7 +4,7 @@
 
 Catalog schema version: 1<br>
 Entries: 216<br>
-Runtime providers discovered: 42
+Runtime providers discovered: 43
 
 ## Totals
 
@@ -93,31 +93,31 @@ Runtime providers discovered: 42
 | Value | Count |
 | --- | ---: |
 | live | 6 |
-| movie | 206 |
+| movie | 205 |
 | tv | 209 |
 
 ### Runtime discovery
 
 | Value | Count |
 | --- | ---: |
-| discoverable | 42 |
-| catalog-only | 174 |
+| discoverable | 43 |
+| catalog-only | 173 |
 
 ### Enabled default
 
 | Value | Count |
 | --- | ---: |
-| environment | 11 |
+| environment | 12 |
 | false | 10 |
 | true | 21 |
-| unknown | 174 |
+| unknown | 173 |
 
 ### Health check
 
 | Value | Count |
 | --- | ---: |
 | available | 34 |
-| missing | 8 |
+| missing | 9 |
 
 ### Family / leaf totals
 
@@ -145,7 +145,7 @@ Runtime providers discovered: 42
 
 - `02moviedownloader` — Turnstile prevents unattended resolution
 - `2embed` — Mirror hosts are transport variants
-- `321movies` — Ten advertised candidates on Rivals S1E1 reduce to four sourcepack families; do not count duplicate URLs as independent providers.; Public proxy URLs returned HTTP 403 on this machine. Two underlying Slowcloud transports are already supplied by VidZee.
+- `321movies` — TV HLS uses the isolated public player and one verified relay origin. The provider is opt-in pending staged playback verification.
 - `aether` — All three public origins referenced by the current 321movies player failed DNS or TLS connection checks on this machine.; authorized seed URLs needed
 - `allanime` — Title-oriented disambiguation and outputs require two authorized identities; authorized seed URLs needed
 - `allmovieland` — Public IMDb-to-HLS shape exists; authorized movie and episode seeds are absent; authorized seed URLs needed
@@ -303,7 +303,6 @@ None.
 
 ### Catalog entries absent from runtime code
 
-- `321movies` (researching, direct-playback)
 - `aether` (seed-needed, direct-playback)
 - `allanime` (seed-needed, regional-wave-2)
 - `allmovieland` (seed-needed, regional-wave-2)
@@ -399,7 +398,7 @@ None.
 | --- | --- | --- | --- | --- | --- | --- |
 | `02moviedownloader` | provider | disabled | `02moviedownloader` | `02moviedownloader` | movie, tv | mp4, direct-download |
 | `2embed` | provider | discovered | `2embed` | `2embed` | movie, tv | embed, hls |
-| `321movies` | aggregator | researching | `321movies` | — | movie, tv | hls, mp4, embed |
+| `321movies` | aggregator | researching | `321movies` | `321movies` | tv | hls, mp4, embed |
 | `4khdhub` | provider | discovered | `4khdhub` | `4khdhub` | movie, tv | embed, direct-download |
 | `aether` | aggregator | seed-needed | `aether` | — | movie, tv | hls, mp4 |
 | `allanime` | provider | seed-needed | `allanime` | — | movie, tv | hls, mp4 |
