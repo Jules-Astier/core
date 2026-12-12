@@ -74,15 +74,15 @@ function deferred() {
 
 test('heartbeats a long-running lock so a contender cannot reclaim it', async () => {
     const root = await mkdtemp(join(tmpdir(), 'cinepro-health-lock-live-'));
+    const lock = join(root, '.provider-health.lock');
+    const staleMs = 2_000;
     const entered = deferred();
     const release = deferred();
     const owner = new ProviderHealthStore({
         directory: root,
         createNonce: () => 'live-owner',
-        lockStaleMs: 30,
-        lockHeartbeatMs: 5,
-        lockRetryMs: 2,
-        lockTimeoutMs: 250,
+        lockStaleMs: staleMs,
+        lockHeartbeatMs: 50,
         beforeAtomicRename: async () => {
             entered.resolve();
             await release.promise;
@@ -90,26 +90,31 @@ test('heartbeats a long-running lock so a contender cannot reclaim it', async ()
     });
     const owning = owner.initialize();
     await entered.promise;
-    const before = await stat(join(root, '.provider-health.lock'));
-    await new Promise((resolve) => setTimeout(resolve, 80));
 
-    const contender = new ProviderHealthStore({
-        directory: root,
-        createNonce: () => 'live-contender',
-        lockStaleMs: 30,
-        lockHeartbeatMs: 5,
-        lockRetryMs: 2,
-        lockTimeoutMs: 25
-    });
-    await contender.initialize();
-    assert.equal(contender.state.status, 'unavailable');
-    const after = await stat(join(root, '.provider-health.lock'));
-    assert.equal(after.ino, before.ino);
+    try {
+        const before = await stat(lock);
+        // Wait past the original lease with enough headroom for shared CI runners.
+        await new Promise((resolve) => setTimeout(resolve, staleMs + 100));
 
-    release.resolve();
-    await owning;
+        const contender = new ProviderHealthStore({
+            directory: root,
+            createNonce: () => 'live-contender',
+            lockStaleMs: staleMs,
+            lockHeartbeatMs: 50,
+            lockRetryMs: 10,
+            lockTimeoutMs: 100
+        });
+        await contender.initialize();
+        assert.equal(contender.state.status, 'unavailable');
+        const after = await stat(lock);
+        assert.equal(after.ino, before.ino);
+        assert.ok(after.mtimeMs > before.mtimeMs);
+    } finally {
+        release.resolve();
+        await owning;
+    }
     assert.equal(owner.state.status, 'ready');
-    await assert.rejects(access(join(root, '.provider-health.lock')));
+    await assert.rejects(access(lock));
 });
 
 test('quarantines and reclaims an exactly identified abandoned stale lock', async () => {
