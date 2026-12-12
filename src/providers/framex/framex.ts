@@ -11,6 +11,10 @@ import {
 import { globalLeafSwitch } from '../provider-leaf-switches.js';
 
 const LEAF = 'executioner';
+const PNG_WRAPPED_TRANSPORTS = new Set([
+    'planetaryodyssey.xyz',
+    'vercetti.org'
+]);
 const identityCatalog = createProviderIdentityCatalog([
     { id: 'framex', kind: 'aggregator' },
     { id: 'framex:executioner', familyId: 'framex', kind: 'upstream' }
@@ -114,12 +118,9 @@ export class FramexProvider extends BaseProvider {
                 )
                     continue;
                 const target = playbackTarget(candidate.url);
-                if (
-                    !target ||
-                    DUPLICATE_CDNS.has(new URL(target.url).hostname) ||
-                    seen.has(target.url)
-                )
-                    continue;
+                if (!target || seen.has(target.url)) continue;
+                const hostname = new URL(target.url).hostname;
+                if (DUPLICATE_CDNS.has(hostname)) continue;
                 seen.add(target.url);
                 if (++checked > 2) break;
                 // Certify the primary independent transport only; relay variants and
@@ -139,7 +140,7 @@ export class FramexProvider extends BaseProvider {
                             url: this.createProxyUrl(
                                 target.url,
                                 target.headers,
-                                new URL(target.url).hostname === 'vercetti.org'
+                                PNG_WRAPPED_TRANSPORTS.has(hostname)
                                     ? {
                                           responseTransform:
                                               'strip-png-ts-prefix'
