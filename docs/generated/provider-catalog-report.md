@@ -12,15 +12,15 @@ Runtime providers discovered: 43
 
 | Value | Count |
 | --- | ---: |
-| browser-pass | 6 |
+| browser-pass | 5 |
 | deferred | 13 |
-| degraded | 2 |
+| degraded | 3 |
 | disabled | 3 |
-| discovered | 66 |
+| discovered | 65 |
 | live-pass | 7 |
 | rejected | 5 |
 | researching | 24 |
-| retired | 1 |
+| retired | 2 |
 | saucy-pass | 3 |
 | seed-needed | 86 |
 
@@ -107,9 +107,9 @@ Runtime providers discovered: 43
 
 | Value | Count |
 | --- | ---: |
-| environment | 12 |
-| false | 10 |
-| true | 21 |
+| environment | 13 |
+| false | 11 |
+| true | 19 |
 | unknown | 173 |
 
 ### Health check
@@ -238,7 +238,7 @@ Runtime providers discovered: 43
 - `torrentio` — Not compatible with current HTTPS playback contract
 - `tulnex` — Runtime output collapses 14 leaf identities
 - `uqload` — No two authorized embeds from distinct provider contexts; authorized seed URLs needed
-- `videasy` — Nine known leaves are disabled
+- `videasy` — The operator retired the public service on 2026-09-15.
 - `videasy:hdmovie` — Disabled; quality field may contain language; authorized seed URLs needed
 - `videasy:m4uhd` — Disabled in current code; authorized seed URLs needed
 - `videasy:meine-de` — Disabled in current code; authorized seed URLs needed
@@ -249,7 +249,7 @@ Runtime providers discovered: 43
 - `videasy:primewire` — Disabled in current code; authorized seed URLs needed
 - `videasy:visioncine` — Disabled in current code; authorized seed URLs needed
 - `vidfast` — Direct integration overlaps Tulnex leaf; preserve independent identity; Missing authorized movie and episode seeds; authorized seed URLs needed
-- `vidking` — Yoru and Breach are enabled by the default local leaf policy; Other implemented leaves remain opt-in until each passes one live playback identity
+- `vidking` — Yoru and Breach are enabled by the default local leaf policy; Other implemented leaves remain opt-in until each passes one live playback identity; The public service was retired on 2026-09-15. The resolver requires a replacement API origin.
 - `vidking:breach` — The Matrix sample returned an upstream 500; missing coverage does not invalidate the successful Superman sample
 - `vidking:cypher` — No supported source returned for the current movie matrix
 - `vidking:fade` — No Hindi-labelled source returned for the current movie matrix
@@ -544,7 +544,7 @@ None.
 | `uqload` | embed_host | seed-needed | `uqload` | — | movie, tv | embed |
 | `vegamovies` | provider | deferred | `vegamovies` | — | movie, tv | direct-download |
 | `vidapi` | provider | discovered | `vidapi` | `vidapi` | movie, tv | hls, mp4 |
-| `videasy` | aggregator | discovered | `videasy` | `Videasy` | movie, tv | hls, mp4 |
+| `videasy` | aggregator | retired | `videasy` | `Videasy` | movie, tv | hls, mp4 |
 | `videasy:1movies` | upstream | discovered | `videasy` | — | movie, tv | hls, mp4 |
 | `videasy:cdn` | upstream | discovered | `videasy` | — | movie, tv | hls, mp4 |
 | `videasy:cuevana` | upstream | discovered | `videasy` | — | movie, tv | hls, mp4 |
@@ -561,7 +561,7 @@ None.
 | `videasy:superflix` | upstream | discovered | `videasy` | — | movie, tv | hls, mp4 |
 | `videasy:visioncine` | upstream | seed-needed | `videasy` | — | movie, tv | hls, mp4 |
 | `vidfast` | provider | seed-needed | `vidfast` | — | movie, tv | hls, mp4 |
-| `vidking` | aggregator | browser-pass | `vidking` | `vidking` | movie, tv | hls, mp4 |
+| `vidking` | aggregator | degraded | `vidking` | `vidking` | movie, tv | hls, mp4 |
 | `vidking:breach` | upstream | browser-pass | `vidking` | — | movie, tv | hls |
 | `vidking:cypher` | upstream | researching | `vidking` | — | movie, tv | hls, mp4 |
 | `vidking:fade` | upstream | researching | `vidking` | — | movie, tv | hls, mp4 |

@@ -79,7 +79,7 @@ function envFlag(name: string, defaultValue: boolean): boolean {
 export class VidKingProvider extends BaseProvider {
     readonly id = 'vidking';
     readonly name = 'VidKing';
-    readonly enabled = envFlag('VIDKING_ENABLED', true);
+    readonly enabled: boolean;
     readonly BASE_URL: string;
     readonly FRONTEND_URL: string;
     readonly HEADERS: Record<string, string>;
@@ -101,6 +101,9 @@ export class VidKingProvider extends BaseProvider {
                 process.env.VIDKING_API_URL ??
                 DEFAULT_API_URL
         );
+        this.enabled =
+            this.BASE_URL !== DEFAULT_API_URL &&
+            envFlag('VIDKING_ENABLED', true);
         this.FRONTEND_URL = normalizeOrigin(
             dependencies.frontendUrl ??
                 process.env.VIDKING_FRONTEND_URL ??
@@ -151,11 +154,19 @@ export class VidKingProvider extends BaseProvider {
             const sources = successful.flatMap(({ leaf, response }) => {
                 const captions = (response.subtitles ?? [])
                     .map((input) => this.mapSubtitle(input))
-                    .filter((subtitle): subtitle is Subtitle => subtitle !== null);
+                    .filter(
+                        (subtitle): subtitle is Subtitle => subtitle !== null
+                    );
                 for (const caption of captions)
-                    if (!subtitleMap.has(caption.url)) subtitleMap.set(caption.url, caption);
-                const matchingSources = this.mapSources(leaf, response.sources ?? []);
-                return matchingSources.map((source) => withSourceSubtitles(source, captions));
+                    if (!subtitleMap.has(caption.url))
+                        subtitleMap.set(caption.url, caption);
+                const matchingSources = this.mapSources(
+                    leaf,
+                    response.sources ?? []
+                );
+                return matchingSources.map((source) =>
+                    withSourceSubtitles(source, captions)
+                );
             });
             const subtitles = [...subtitleMap.values()];
             const failures = settled.length - successful.length;

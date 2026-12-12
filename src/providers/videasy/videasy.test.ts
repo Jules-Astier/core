@@ -225,13 +225,18 @@ test('matches standalone captions to their video leaf, not other mirrors', async
     let matched = 0;
     for (const source of sources) {
         const video = mediaUrl(source.url);
-        if (source.upstreamId === 'videasy:hdmovie' || video.pathname.endsWith('/hls.m3u8')) {
+        if (
+            source.upstreamId === 'videasy:hdmovie' ||
+            video.pathname.endsWith('/hls.m3u8')
+        ) {
             assert.equal(source.subtitles, undefined);
             continue;
         }
         assert.equal(source.subtitles?.length, 1);
-        assert.equal(mediaUrl(source.subtitles![0].url).pathname,
-            video.pathname.replace(/\/master\.m3u8$/, '.vtt'));
+        assert.equal(
+            mediaUrl(source.subtitles![0].url).pathname,
+            video.pathname.replace(/\/master\.m3u8$/, '.vtt')
+        );
         matched++;
     }
     assert.ok(matched > 1);
@@ -333,13 +338,13 @@ test('locally decodes synthetic payloads through both decoder state branches', (
     }
 });
 
-test('retains top-level registry identity and current proxy headers', async () => {
+test('retains registry identity and proxy headers after retirement', async () => {
     const provider = fixtureProvider({
         environment: { VIDEASY_LEAF_ALLOWLIST: 'yoru' }
     }).provider;
     assert.deepEqual(
         { id: provider.id, name: provider.name, enabled: provider.enabled },
-        { id: 'Videasy', name: 'Videasy', enabled: true }
+        { id: 'Videasy', name: 'Videasy', enabled: false }
     );
     const result = await provider.getMovieSources(movie);
     const proxyData = new URL(result.sources[0].url).searchParams.get('data');

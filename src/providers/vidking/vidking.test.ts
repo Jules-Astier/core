@@ -127,6 +127,14 @@ function fixtureProvider(
     };
 }
 
+test('requires a replacement API origin after the public service shutdown', () => {
+    assert.equal(
+        new VidKingProvider({ apiUrl: 'https://api.speedracelight.com/' })
+            .enabled,
+        false
+    );
+});
+
 test('decrypts a sanitized version-2 payload fixture', () => {
     const plaintext = decryptVidKingPayload(FIXTURE_PAYLOAD, FIXTURE_SEED, 603);
     assert.deepEqual(JSON.parse(plaintext), {

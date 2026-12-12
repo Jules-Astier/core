@@ -43,7 +43,7 @@ type SeedEntry = { seed: string; expiresAt: number };
 export class VideasyProvider extends BaseProvider {
     readonly id = 'Videasy';
     readonly name = 'Videasy';
-    readonly enabled = true;
+    readonly enabled = false;
     readonly BASE_URL = 'https://api.speedracelight.com';
     readonly HEADERS = {
         'User-Agent':
@@ -202,7 +202,9 @@ export class VideasyProvider extends BaseProvider {
             }));
 
         return {
-            sources: sources.map((source) => withSourceSubtitles(source, subtitles)),
+            sources: sources.map((source) =>
+                withSourceSubtitles(source, subtitles)
+            ),
             subtitles,
             diagnostics: []
         };
