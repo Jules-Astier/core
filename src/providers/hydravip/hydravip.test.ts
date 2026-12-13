@@ -79,6 +79,15 @@ function fixture({
     return { provider, calls };
 }
 
+test('accepts the new HydraVip master and its relayed variants', async () => {
+    const master = MASTER.replace('hls.shegu.net', 'partner.streamflix.one');
+    const { provider } = fixture({
+        resolver: () => Response.json({ status: 'resolved', playlistUrl: master }),
+        manifest: SEGMENTS.replaceAll('hls.shegu.net', 'partner.streamflix.one')
+    });
+    assert.equal((await provider.getTVSources(EPISODE)).sources.length, 1);
+});
+
 test('resolves the exact canonical series and emits the native HLS master with audio metadata', async () => {
     // Enable the proxy URL cleaning that the CinePro app configures.
     BaseProvider.setGlobalProxyConfig({

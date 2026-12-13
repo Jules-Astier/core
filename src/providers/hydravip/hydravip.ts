@@ -12,6 +12,7 @@ const MEDIA_ROUTE = `${PLAYER_ROUTE}/media`;
 const HLS_ACCEPT = 'application/vnd.apple.mpegurl,application/x-mpegURL,*/*';
 const RESOLVER_DEADLINE_MS = 24_000;
 const MAX_PLAYLIST_URL_LENGTH = 8 * 1024;
+const MASTER_HOSTS = new Set(['hls.shegu.net', 'partner.streamflix.one']);
 
 type Dependencies = { fetch?: typeof fetch; environment?: NodeJS.ProcessEnv };
 type SeriesDetails = { id?: unknown; name?: unknown; first_air_date?: unknown };
@@ -132,8 +133,7 @@ export class HydraVipProvider extends BaseProvider {
             const masterUrl = resolved.playlistUrl;
             if (
                 typeof masterUrl !== 'string' ||
-                !isSheguResource(masterUrl) ||
-                URL.parse(masterUrl)?.hostname !== 'hls.shegu.net'
+                !isHydraVipResource(masterUrl, true)
             ) {
                 return this.empty(
                     'the public player returned an unexpected playlist URL'
@@ -243,7 +243,7 @@ export class HydraVipProvider extends BaseProvider {
     }
 }
 
-function isSheguResource(value: string): boolean {
+function isHydraVipResource(value: string, master = false): boolean {
     const url =
         value.length <= MAX_PLAYLIST_URL_LENGTH && /^[\x21-\x7e]+$/.test(value)
             ? URL.parse(value)
@@ -251,7 +251,8 @@ function isSheguResource(value: string): boolean {
     return Boolean(
         url &&
         url.protocol === 'https:' &&
-        url.hostname.endsWith('.shegu.net') &&
+        (MASTER_HOSTS.has(url.hostname) ||
+            (!master && url.hostname.endsWith('.shegu.net'))) &&
         !url.username &&
         !url.password &&
         !url.port &&
@@ -297,7 +298,7 @@ function isRelayedVideoMaster(text: string, relay: URL): boolean {
             return (
                 urls.length === 1 &&
                 [...url.searchParams.keys()].length === 1 &&
-                isSheguResource(urls[0])
+                isHydraVipResource(urls[0])
             );
         })
     );
