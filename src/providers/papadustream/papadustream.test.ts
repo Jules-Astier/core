@@ -63,6 +63,7 @@ function fixture(
         html?: string;
         master?: string;
         firstPlaylistStatus?: number;
+        refreshedPlaylistStatus?: number;
     } = {}
 ) {
     const requests: Array<{ url: URL; init?: RequestInit }> = [];
@@ -74,9 +75,12 @@ function fixture(
             requests.push({ url, init });
             if (url.pathname.startsWith('/hls/')) {
                 playlistFetches++;
-                if (playlistFetches === 1 && options.firstPlaylistStatus)
+                const status = playlistFetches === 1
+                    ? options.firstPlaylistStatus
+                    : options.refreshedPlaylistStatus;
+                if (status)
                     return new Response('expired', {
-                        status: options.firstPlaylistStatus
+                        status
                     });
                 return new Response(options.master ?? manifest);
             }
@@ -188,6 +192,14 @@ test('refreshes an expired playlist once using a newly requested public page', a
         f.requests.filter((r) => r.url.pathname.startsWith('/series/')).length,
         2
     );
+});
+
+test('reports a persistent upstream denial after refreshing the public page', async () => {
+    const f = fixture({ firstPlaylistStatus: 403, refreshedPlaylistStatus: 403 });
+    const result = await f.provider.getTVSources(episode);
+    assert.equal(result.sources.length, 0);
+    assert.equal(f.requests.length, 4);
+    assert.match(result.diagnostics[0]?.message ?? '', /playlist access refused \(HTTP 403\)/);
 });
 
 test('fails closed on invalid identities, malformed pages, unavailable manifests, and external playlist origins', async () => {

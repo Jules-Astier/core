@@ -86,6 +86,7 @@ export class PapadustreamProvider extends BaseProvider {
         const path = `/${media.type === 'movie' ? 'films' : 'series'}/${media.imdbId}`;
         const pageUrl = new URL(path, this.BASE_URL);
         try {
+            let playlistStatus: number | undefined;
             // Public pages supply short-lived media URLs; refresh at most once
             // after an expired/unavailable playlist, never reuse a captured token.
             for (let attempt = 0; attempt < 2; attempt++) {
@@ -122,7 +123,11 @@ export class PapadustreamProvider extends BaseProvider {
                     headers,
                     signal
                 });
-                if (!response.ok) continue;
+                playlistStatus = response.status;
+                if (!response.ok) {
+                    await response.body?.cancel().catch(() => undefined);
+                    continue;
+                }
                 const manifest = parsePapadustreamManifest(
                     await response.text()
                 );
@@ -176,7 +181,11 @@ export class PapadustreamProvider extends BaseProvider {
                     diagnostics: []
                 };
             }
-            return this.empty('no current HLS playlist was returned');
+            return this.empty(
+                playlistStatus !== undefined && [401, 403, 429].includes(playlistStatus)
+                    ? `HLS playlist access refused (HTTP ${playlistStatus})`
+                    : 'no current HLS playlist was returned'
+            );
         } catch {
             return this.empty('upstream request or playlist parsing failed');
         }
