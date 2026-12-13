@@ -152,7 +152,9 @@ export async function createInProcessProxy(
         const request = {
             id: randomUUID(),
             method,
-            url: `/v1/proxy${query ? `?${query}` : ''}`,
+            // The controller reads the parsed query. Middleware can log the route
+            // without exposing signed media URLs or credentials inside the query.
+            url: '/v1/proxy',
             headers: requestHeaders,
             query: parseQuery(query)
         };

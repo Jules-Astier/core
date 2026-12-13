@@ -245,6 +245,17 @@ test('the in-process proxy answers exactly as the HTTP route', async (t) => {
                 else assert.ok(localBody.equals(http.body), `${label}: body bytes`);
             }
         }
+        const logStart = quietErrors.mock.calls.length;
+        const failure = await proxy({
+            search: data(`${upstreamUrl}/broken?signature=synthetic-media-signature`),
+            headers: base
+        });
+        failure.done();
+        assert.equal(failure.status, 502);
+        const errorLogs = quietErrors.mock.calls.slice(logStart);
+        assert.ok(errorLogs.length > 0);
+        assert.doesNotMatch(JSON.stringify(errorLogs.map(({ arguments: args }) => args)),
+            /synthetic-media-signature/);
     } finally {
         quiet.mock.restore();
         quietErrors.mock.restore();
