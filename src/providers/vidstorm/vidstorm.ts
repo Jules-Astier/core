@@ -19,14 +19,12 @@ const UPSTREAMS = [
     {
         slot: 'Helium',
         id: 'helium',
-        hosts: new Set(['cdn2.ngcloud.tech']),
-        moviesOnly: false
+        hosts: new Set(['cdn2.ngcloud.tech'])
     },
     {
         slot: 'Carbon',
         id: 'carbon',
-        hosts: new Set(['img1.fcxmb.com', 'img1.hscow.com']),
-        moviesOnly: true
+        hosts: new Set(['img1.fcxmb.com', 'img1.hscow.com'])
     }
 ] as const;
 type Upstream = (typeof UPSTREAMS)[number];
@@ -102,10 +100,7 @@ export class VidstormProvider extends BaseProvider {
         media: ProviderMediaObject
     ): Promise<ProviderResult> {
         const { tmdbId, type, s, e } = media;
-        const upstreams = this.allowed.filter(
-            (upstream) => type === 'movie' || !upstream.moviesOnly
-        );
-        if (!upstreams.length)
+        if (!this.allowed.length)
             return { sources: [], subtitles: [], diagnostics: [] };
         if (
             !/^\d+$/.test(tmdbId) ||
@@ -134,7 +129,7 @@ export class VidstormProvider extends BaseProvider {
             > | null;
             const sources: ProviderResult['sources'] = [];
             let emptySlots = 0;
-            for (const { slot, id, hosts } of upstreams) {
+            for (const { slot, id, hosts } of this.allowed) {
                 const row = payload?.[slot];
                 if (row?.type === '' && row.url === '') {
                     emptySlots++;
@@ -180,7 +175,7 @@ export class VidstormProvider extends BaseProvider {
                     )
                 );
             }
-            if (!sources.length && emptySlots !== upstreams.length)
+            if (!sources.length && emptySlots !== this.allowed.length)
                 return this.empty('no supported HLS source for this identity');
             return { sources, subtitles: [], diagnostics: [] };
         } catch {

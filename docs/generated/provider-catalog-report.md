@@ -94,7 +94,7 @@ Runtime providers discovered: 43
 | --- | ---: |
 | live | 6 |
 | movie | 206 |
-| tv | 209 |
+| tv | 210 |
 
 ### Runtime discovery
 
@@ -277,7 +277,7 @@ Runtime providers discovered: 43
 - `vidnest:lamda` — Requested but no handler exists; authorized seed URLs needed
 - `vidplus` — Mirror hosts are transport variants
 - `vidstorm` — HLS origin and public player envelope are upstream dependencies.; No source for Adults S1E9.
-- `vidstorm:carbon` — Only the verified movie transports are eligible. Segment MIME types can be mislabeled.
+- `vidstorm:carbon` — Verified for movie and TV samples. Segment MIME types can be mislabeled.
 - `vidstorm:helium` — HLS origin and public player envelope are upstream dependencies.
 - `vimeus` — Severe exact-name collision and identity ambiguity; authorized seed URLs needed
 - `vixsrc` — Public player mode is automatic when HeadlessVidX is configured for the default origin.; The legacy API can reject some data-center egress; an authorized custom origin retains the legacy path.
@@ -601,7 +601,7 @@ None.
 | `vidrock` | provider | discovered | `vidrock` | `vidrock` | movie, tv | hls, mp4 |
 | `vidsrc` | provider | discovered | `vidsrc` | `vidsrc` | movie, tv | hls |
 | `vidstorm` | aggregator | browser-pass | `vidstorm` | `vidstorm` | movie, tv | hls |
-| `vidstorm:carbon` | upstream | saucy-pass | `vidstorm` | — | movie | hls |
+| `vidstorm:carbon` | upstream | saucy-pass | `vidstorm` | — | movie, tv | hls |
 | `vidstorm:helium` | upstream | browser-pass | `vidstorm` | — | movie, tv | hls |
 | `vidzee` | provider | discovered | `vidzee` | `vidzee` | movie, tv | hls, mp4 |
 | `vimeus` | provider | seed-needed | `vimeus` | — | movie, tv | hls, mp4 |

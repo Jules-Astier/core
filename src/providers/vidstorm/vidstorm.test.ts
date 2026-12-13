@@ -142,7 +142,7 @@ test('enables VidStorm by default and honours the opt-out and leaf controls', as
     );
     const disabled = fixture({
         environment: {
-            CINEPRO_PROVIDER_LEAF_DENYLIST: 'vidstorm:helium'
+            CINEPRO_PROVIDER_LEAF_DENYLIST: 'vidstorm:helium,vidstorm:carbon'
         }
     });
     assert.deepEqual(
@@ -191,7 +191,10 @@ test('reports invalid, missing, or untrusted streams without proxying them', asy
 
 test('reports an empty Helium slot without an upstream failure', async () => {
     const { provider } = fixture({
-        response: Response.json({ Helium: { type: '', url: '' } })
+        response: Response.json({
+            Helium: { type: '', url: '' },
+            Carbon: { type: '', url: '' }
+        })
     });
     assert.deepEqual(await provider.getTVSources({ ...episode, e: 9 }), {
         sources: [],
@@ -200,7 +203,7 @@ test('reports an empty Helium slot without an upstream failure', async () => {
     });
 });
 
-test('resolves Carbon from both verified movie origins without widening the TV or Helium policy', async () => {
+test('resolves Carbon movie and TV streams from the two verified media origins', async () => {
     for (const host of ['img1.fcxmb.com', 'img1.hscow.com']) {
         const url = `https://${host}/fixture/index.m3u8?signature=fixture`;
         const response = () =>
@@ -221,14 +224,10 @@ test('resolves Carbon from both verified movie origins without widening the TV o
         );
         assert.equal(payload.url, url);
         assert.equal(payload.headers.Origin, 'https://vidstorm.to');
-        assert.deepEqual(
-            (
-                await fixture({ response: response() }).provider.getTVSources(
-                    episode
-                )
-            ).sources,
-            []
-        );
+        const tv = await fixture({
+            response: response()
+        }).provider.getTVSources(episode);
+        assert.equal(tv.sources[0].provider.id, 'vidstorm:carbon');
         const denied = fixture({
             environment: { CINEPRO_PROVIDER_LEAF_DENYLIST: 'vidstorm:carbon' },
             response: response()
