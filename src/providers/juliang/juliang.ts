@@ -6,8 +6,28 @@ import type {
 } from '@omss/framework';
 import { load } from 'cheerio';
 
-const CATALOG_ID = '629487868561129477';
-const TITLE = '星际迷航：发现号';
+type SeriesEntry = {
+    catalogId: string;
+    title: string;
+    year?: string;
+    seasons: readonly number[];
+};
+
+const series = new Map<string, SeriesEntry>([
+    [
+        '67198',
+        {
+            catalogId: '629487868561129477',
+            title: '星际迷航：发现号',
+            year: '2017',
+            seasons: [1, 2, 3, 4, 5]
+        }
+    ],
+    [
+        '158756',
+        { catalogId: '629692657064476677', title: '冰球小子', seasons: [3] }
+    ]
+]);
 const PLAYER_ORIGIN = 'https://jimaoys95.com';
 const PLAYLIST_ORIGINS = new Set([
     'https://jimaoys83.com',
@@ -17,6 +37,7 @@ const PLAYLIST_ORIGINS = new Set([
 
 function episodePage(
     data: unknown,
+    entry: SeriesEntry,
     season: number,
     episode: number
 ): URL | undefined {
@@ -31,8 +52,8 @@ function episodePage(
     const row = data.list[0];
     if (
         !row ||
-        row.vod_name !== TITLE ||
-        String(row.vod_year) !== '2017' ||
+        row.vod_name !== entry.title ||
+        (entry.year !== undefined && String(row.vod_year) !== entry.year) ||
         typeof row.vod_play_from !== 'string' ||
         typeof row.vod_play_url !== 'string'
     )
@@ -65,7 +86,12 @@ function episodePage(
         return page;
 }
 
-function playlistUrls(html: string, season: number, episode: number): string[] {
+function playlistUrls(
+    html: string,
+    entry: SeriesEntry,
+    season: number,
+    episode: number
+): string[] {
     const config = load(html)('script#share-boot[type="application/json"]');
     if (config.length !== 1) return [];
 
@@ -74,8 +100,8 @@ function playlistUrls(html: string, season: number, episode: number): string[] {
         !boot ||
         boot.contract !== 'emp.share-boot.v1' ||
         boot.watchEnabled !== true ||
-        boot.contentId !== CATALOG_ID ||
-        boot.contentTitle !== TITLE ||
+        boot.contentId !== entry.catalogId ||
+        boot.contentTitle !== entry.title ||
         typeof boot.unit !== 'string' ||
         !Array.isArray(boot.navigation) ||
         !Array.isArray(boot.sources)
@@ -145,12 +171,11 @@ export class JuliangProvider extends BaseProvider {
         s,
         e
     }: ProviderMediaObject): Promise<ProviderResult> {
+        const entry = series.get(tmdbId);
         if (
-            tmdbId !== '67198' ||
+            !entry ||
             typeof s !== 'number' ||
-            !Number.isInteger(s) ||
-            s < 1 ||
-            s > 5 ||
+            !entry.seasons.includes(s) ||
             typeof e !== 'number' ||
             !Number.isInteger(e) ||
             e < 1 ||
@@ -161,7 +186,7 @@ export class JuliangProvider extends BaseProvider {
         try {
             const signal = AbortSignal.timeout(9_000);
             const response = await this.fetchImpl(
-                `${this.BASE_URL}/api/provide/vod?ac=detail&ids=${CATALOG_ID}`,
+                `${this.BASE_URL}/api/provide/vod?ac=detail&ids=${entry.catalogId}`,
                 {
                     headers: { Accept: 'application/json' },
                     redirect: 'error',
@@ -171,7 +196,7 @@ export class JuliangProvider extends BaseProvider {
             if (!response.ok)
                 return this.empty(`catalog returned HTTP ${response.status}`);
 
-            const page = episodePage(await response.json(), s, e);
+            const page = episodePage(await response.json(), entry, s, e);
             if (!page) return this.empty('no matching catalog episode');
 
             const player = await this.fetchImpl(page.href, {
@@ -182,7 +207,7 @@ export class JuliangProvider extends BaseProvider {
             if (!player.ok)
                 return this.empty(`player returned HTTP ${player.status}`);
 
-            const urls = playlistUrls(await player.text(), s, e);
+            const urls = playlistUrls(await player.text(), entry, s, e);
             if (!urls.length) return this.empty('no matching HLS playlist');
             return {
                 sources: urls.map((url) => ({

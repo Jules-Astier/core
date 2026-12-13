@@ -12,6 +12,7 @@ const entries = new Map<string, CatalogEntry>([
         'tv:247718:1',
         { id: 149395, title: '黑帮领地 第一季 MobLand Season 1', year: '2025' }
     ],
+    ['tv:247718:2', { id: 157940, title: '黑帮领地第二季', year: '2026' }],
     ['tv:248830:1', { id: 143979, title: '一杆入魂 Stick', year: '2025' }],
     ['tv:248830:2', { id: 158377, title: '一杆入魂第二季', year: '2026' }],
     ['tv:260458:2', { id: 157787, title: '成年人第二季', year: '2026' }],

@@ -30,6 +30,7 @@ const entries = new Map<string, CatalogEntry>([
         'tv:67198:5',
         { id: 88155, title: '星际迷航：发现号 第五季', year: '2024' }
     ],
+    ['tv:158756:3', { id: 92251, title: '冰球小子 第三季', year: '2024' }],
     ['tv:211288:2', { id: 98382, title: '寻踪者 第二季', year: '2024' }],
     ['tv:211288:3', { id: 119640, title: '寻踪者第三季', year: '2025' }],
     ['tv:244447:1', { id: 117174, title: '狩猎之妻 第一季', year: '2025' }],

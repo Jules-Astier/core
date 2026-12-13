@@ -202,7 +202,7 @@ Runtime providers discovered: 51
 - `hydravip` — TV-only adapter depends on TMDB and an isolated public player service, which relays Shegu HLS.; Staged Saucy verified 1080p HLS and decoded frames for Stick S2E5 and Chicago Fire S1E1.
 - `hyper` — The public profile returns progressive MP4. MovieBox paths may share its upstream.
 - `iqyresource` — Only reviewed title and season mappings resolve.
-- `juliang` — Only the reviewed series is enabled by the mapping. Public player media availability varies by variant.
+- `juliang` — Only reviewed seasons resolve. Public player media availability varies by variant.
 - `kurage` — Obfuscated multi-service mapping and unsupported MKV claims require authorized seeds; authorized seed URLs needed
 - `lookmovie` — No attributable maintained primary adapter or manifest was found; authorized seed URLs needed
 - `maoyanresource` — Only reviewed title and season mappings resolve. The catalog name is not evidence of an association with Maoyan Entertainment.
