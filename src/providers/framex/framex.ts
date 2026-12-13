@@ -125,15 +125,25 @@ export class FramexProvider extends BaseProvider {
                 if (++checked > 2) break;
                 // Certify the primary independent transport only; relay variants and
                 // Slowcloud cards are not additional provider coverage.
-                const manifest = await this.fetchImpl(target.url, {
-                    headers: target.headers,
-                    signal
-                });
-                if (
-                    !manifest.ok ||
-                    !/^\uFEFF?\s*#EXTM3U(?:\r?\n|$)/.test(await manifest.text())
-                )
+                try {
+                    const manifest = await this.fetchImpl(target.url, {
+                        headers: target.headers,
+                        signal
+                    });
+                    if (!manifest.ok) {
+                        await manifest.body?.cancel().catch(() => {});
+                        continue;
+                    }
+                    if (
+                        !/^\uFEFF?\s*#EXTM3U(?:\r?\n|$)/.test(
+                            await manifest.text()
+                        )
+                    )
+                        continue;
+                } catch {
+                    if (signal.aborted) break;
                     continue;
+                }
                 sources.push(
                     identityCatalog.identifySource(
                         {

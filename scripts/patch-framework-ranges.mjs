@@ -19,19 +19,30 @@ const replacement = `        // Saucy: normalize Range once; Fetch otherwise joi
 const decoderOriginal = `            const decoded = decodeURIComponent(encodedData);`;
 const decoderReplacement = `            // Source validation reads JSON from URLSearchParams, which already decoded it.
             const decoded = encodedData.trimStart().startsWith('{') ? encodedData : decodeURIComponent(encodedData);`;
+const mediaBodyOriginal = `        const contentType = response.headers.get('content-type') ?? '';
+        let responseData = Buffer.from(await response.arrayBuffer());`;
+const mediaBodyReplacement = `        // A denied transport is not a malformed PNG-wrapped segment.
+        if (proxyData.responseTransform === 'strip-png-ts-prefix' && !response.ok) {
+            await response.body?.cancel().catch(() => {});
+            throw new OMSSError('INTERNAL_ERROR', 'Upstream media request failed', response.status, { reason: 'upstream_http_error' });
+        }
+${mediaBodyOriginal}`;
 const sha = (s) => createHash('sha256').update(s).digest('hex');
 export function patchFrameworkRanges(source) {
     const unmodified = source
         .replace(replacement, original)
-        .replace(decoderReplacement, decoderOriginal);
+        .replace(decoderReplacement, decoderOriginal)
+        .replace(mediaBodyReplacement, mediaBodyOriginal);
     if (
         known.has(sha(unmodified)) &&
         unmodified.split(original).length === 2 &&
-        unmodified.split(decoderOriginal).length === 2
+        unmodified.split(decoderOriginal).length === 2 &&
+        unmodified.split(mediaBodyOriginal).length === 2
     )
         return unmodified
             .replace(original, replacement)
-            .replace(decoderOriginal, decoderReplacement);
+            .replace(decoderOriginal, decoderReplacement)
+            .replace(mediaBodyOriginal, mediaBodyReplacement);
     throw new Error(
         'Unrecognized pinned framework proxy bytes; compatibility overlay refused'
     );

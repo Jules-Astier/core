@@ -110,3 +110,24 @@ test('NHL24ALL delivers segment bytes early and still buffers playlists for rewr
     assert.deepEqual([...last.value], [0x17]);
     assert.equal((await reader.next()).done, true);
 });
+
+test('reports upstream access denial before attempting a media byte transform', async (t) => {
+    const { ProxyService } = await import(pathToFileURL(modulePath).href);
+    const proxy = new ProxyService();
+    let cancelled = false;
+    t.mock.method(proxy, 'fetchWithTimeout', async () =>
+        new Response(new ReadableStream({ cancel() { cancelled = true; } }), { status: 403 })
+    );
+    await assert.rejects(
+        proxy.proxyRequest(JSON.stringify({
+            url: 'https://media.example.test/segment.ts',
+            responseTransform: 'strip-png-ts-prefix'
+        })),
+        (error: { statusCode?: number; details?: { reason?: string } }) => {
+            assert.equal(error.statusCode, 403);
+            assert.equal(error.details?.reason, 'upstream_http_error');
+            return true;
+        }
+    );
+    assert.equal(cancelled, true);
+});

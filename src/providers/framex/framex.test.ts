@@ -219,3 +219,28 @@ test('rejects unmeasured embeds and preserves signed target query data', async (
         null
     );
 });
+
+test('tries a second independent manifest after the first transport fails', async () => {
+    const first = 'https://down.example.test/master.m3u8';
+    const provider = new FramexProvider({
+        fetch: async (input) => {
+            const url = new URL(String(input));
+            if (url.pathname === '/api/stream')
+                return Response.json({
+                    success: true,
+                    sources: [
+                        { url: wrapper(first), type: 'hls' },
+                        { url: wrapper(target), type: 'hls' }
+                    ]
+                });
+            if (url.href === first) throw new TypeError('transport failed');
+            return new Response('#EXTM3U\n#EXTINF:5,\nvideo.ts\n');
+        }
+    });
+    const result = await provider.getTVSources(episode);
+    assert.equal(result.sources.length, 1);
+    const payload = JSON.parse(
+        new URL(result.sources[0].url).searchParams.get('data')!
+    );
+    assert.equal(payload.url, target);
+});
