@@ -199,3 +199,59 @@ test('reports an empty Helium slot without an upstream failure', async () => {
         diagnostics: []
     });
 });
+
+test('resolves Carbon from both verified movie origins without widening the TV or Helium policy', async () => {
+    for (const host of ['img1.fcxmb.com', 'img1.hscow.com']) {
+        const url = `https://${host}/fixture/index.m3u8?signature=fixture`;
+        const response = () =>
+            Response.json({
+                Carbon: { type: 'hls', url, language: 'English' }
+            });
+        const result = await fixture({
+            response: response()
+        }).provider.getMovieSources(movie);
+        assertProviderResultContract(result, {
+            providerId: 'vidstorm',
+            allowedTypes: ['hls'],
+            minimumSources: 1
+        });
+        assert.equal(result.sources[0].provider.id, 'vidstorm:carbon');
+        const payload = JSON.parse(
+            new URL(result.sources[0].url).searchParams.get('data')!
+        );
+        assert.equal(payload.url, url);
+        assert.equal(payload.headers.Origin, 'https://vidstorm.to');
+        assert.deepEqual(
+            (
+                await fixture({ response: response() }).provider.getTVSources(
+                    episode
+                )
+            ).sources,
+            []
+        );
+        const denied = fixture({
+            environment: { CINEPRO_PROVIDER_LEAF_DENYLIST: 'vidstorm:carbon' },
+            response: response()
+        });
+        assert.deepEqual(
+            (await denied.provider.getMovieSources(movie)).sources,
+            []
+        );
+    }
+});
+
+test('does not accept unverified Carbon lookalikes or reclassify a different upstream', async () => {
+    const { provider } = fixture({
+        response: Response.json({
+            Carbon: {
+                type: 'hls',
+                url: 'https://img1.fcxmb.com.invalid/fixture/index.m3u8'
+            },
+            Helium: {
+                type: 'hls',
+                url: 'https://img1.fcxmb.com/fixture/index.m3u8'
+            }
+        })
+    });
+    assert.deepEqual((await provider.getMovieSources(movie)).sources, []);
+});

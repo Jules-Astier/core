@@ -15,15 +15,28 @@ const PUBLIC_ENVELOPE_KEY = Buffer.from(
     'hex'
 );
 const MEDIA_HEADERS = { Origin: ORIGIN, Referer: `${ORIGIN}/` };
-const UPSTREAM_ID = 'helium';
-const MANIFEST_HOST = 'cdn2.ngcloud.tech';
+const UPSTREAMS = [
+    {
+        slot: 'Helium',
+        id: 'helium',
+        hosts: new Set(['cdn2.ngcloud.tech']),
+        moviesOnly: false
+    },
+    {
+        slot: 'Carbon',
+        id: 'carbon',
+        hosts: new Set(['img1.fcxmb.com', 'img1.hscow.com']),
+        moviesOnly: true
+    }
+] as const;
+type Upstream = (typeof UPSTREAMS)[number];
 const identityCatalog = createProviderIdentityCatalog([
     { id: 'vidstorm', kind: 'aggregator' },
-    {
-        id: `vidstorm:${UPSTREAM_ID}`,
+    ...UPSTREAMS.map(({ id }) => ({
+        id: `vidstorm:${id}`,
         familyId: 'vidstorm',
-        kind: 'upstream'
-    }
+        kind: 'upstream' as const
+    }))
 ]);
 
 type WireSource = { type?: string; url?: string; language?: string };
@@ -63,7 +76,7 @@ export class VidstormProvider extends BaseProvider {
     };
     readonly enabled: boolean;
     private readonly fetchImpl: typeof fetch;
-    private readonly heliumAllowed: boolean;
+    private readonly allowed: readonly Upstream[];
 
     constructor(dependencies: Dependencies = {}) {
         super();
@@ -72,9 +85,9 @@ export class VidstormProvider extends BaseProvider {
         this.fetchImpl = dependencies.fetch ?? fetch;
         const allow = globalLeafSwitch(environment, this.id, 'allow');
         const deny = globalLeafSwitch(environment, this.id, 'deny');
-        this.heliumAllowed =
-            (allow === undefined || allow.has(UPSTREAM_ID)) &&
-            !deny?.has(UPSTREAM_ID);
+        this.allowed = UPSTREAMS.filter(
+            ({ id }) => (allow === undefined || allow.has(id)) && !deny?.has(id)
+        );
     }
 
     async getMovieSources(media: ProviderMediaObject): Promise<ProviderResult> {
@@ -89,7 +102,10 @@ export class VidstormProvider extends BaseProvider {
         media: ProviderMediaObject
     ): Promise<ProviderResult> {
         const { tmdbId, type, s, e } = media;
-        if (!this.heliumAllowed)
+        const upstreams = this.allowed.filter(
+            (upstream) => type === 'movie' || !upstream.moviesOnly
+        );
+        if (!upstreams.length)
             return { sources: [], subtitles: [], diagnostics: [] };
         if (
             !/^\d+$/.test(tmdbId) ||
@@ -113,30 +129,34 @@ export class VidstormProvider extends BaseProvider {
             });
             if (!response.ok)
                 return this.empty(`API returned HTTP ${response.status}`);
-            const payload = (await response.json()) as {
-                Helium?: WireSource;
-            } | null;
-            const row = payload?.Helium;
-            if (row?.type === '' && row.url === '')
-                return { sources: [], subtitles: [], diagnostics: [] };
-            if (row?.type !== 'hls' || typeof row.url !== 'string')
-                return this.empty('no supported HLS source for this identity');
-            const url = decodeVidstormUrl(row.url);
-            if (
-                !url ||
-                url.protocol !== 'https:' ||
-                url.username ||
-                url.password ||
-                url.port ||
-                url.hostname !== MANIFEST_HOST ||
-                !url.pathname.toLowerCase().endsWith('.m3u8')
-            )
-                return this.empty('no supported HLS source for this identity');
+            const payload = (await response.json()) as Partial<
+                Record<Upstream['slot'], WireSource>
+            > | null;
+            const sources: ProviderResult['sources'] = [];
+            let emptySlots = 0;
+            for (const { slot, id, hosts } of upstreams) {
+                const row = payload?.[slot];
+                if (row?.type === '' && row.url === '') {
+                    emptySlots++;
+                    continue;
+                }
+                if (row?.type !== 'hls' || typeof row.url !== 'string')
+                    continue;
+                const url = decodeVidstormUrl(row.url);
+                if (
+                    !url ||
+                    url.protocol !== 'https:' ||
+                    url.username ||
+                    url.password ||
+                    url.port ||
+                    !hosts.has(url.hostname) ||
+                    !url.pathname.toLowerCase().endsWith('.m3u8')
+                )
+                    continue;
 
-            const audio =
-                typeof row.language === 'string' ? row.language.trim() : '';
-            return {
-                sources: [
+                const audio =
+                    typeof row.language === 'string' ? row.language.trim() : '';
+                sources.push(
                     identityCatalog.identifySource(
                         {
                             url: this.createProxyUrl(url.href, MEDIA_HEADERS),
@@ -154,14 +174,15 @@ export class VidstormProvider extends BaseProvider {
                         },
                         {
                             familyId: this.id,
-                            upstreamId: UPSTREAM_ID,
-                            providerName: 'VidStorm / Helium'
+                            upstreamId: id,
+                            providerName: `VidStorm / ${slot}`
                         }
                     )
-                ],
-                subtitles: [],
-                diagnostics: []
-            };
+                );
+            }
+            if (!sources.length && emptySlots !== upstreams.length)
+                return this.empty('no supported HLS source for this identity');
+            return { sources, subtitles: [], diagnostics: [] };
         } catch {
             return this.empty('upstream request or response parsing failed');
         }
