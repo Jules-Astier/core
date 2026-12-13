@@ -17,13 +17,15 @@ type Catalog = {
     player: string;
     origins: readonly string[];
     entries: ReadonlyMap<string, CatalogEntry>;
+    episodeLabelPattern?: RegExp;
 };
 
 function extractPlaylist(
     data: unknown,
     entry: CatalogEntry,
     player: string,
-    episode: number | undefined
+    episode: number | undefined,
+    episodeLabelPattern = /^第(\d{1,4})集(?:完结)?$/
 ) {
     if (
         !data ||
@@ -60,7 +62,7 @@ function extractPlaylist(
         const separator = item.indexOf('$');
         if (separator < 0) continue;
         const label = item.slice(0, separator).trim();
-        const episodeNumber = /^第(\d{1,4})集(?:完结)?$/.exec(label);
+        const episodeNumber = episodeLabelPattern.exec(label);
         const matched =
             episode === undefined
                 ? label === entry.movieLabel
@@ -127,7 +129,8 @@ export abstract class MacCmsVodProvider extends BaseProvider {
                 await response.json(),
                 entry,
                 this.catalog.player,
-                episode
+                episode,
+                this.catalog.episodeLabelPattern
             );
             const url = playlist?.url;
             if (
