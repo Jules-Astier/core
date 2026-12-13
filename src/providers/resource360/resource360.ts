@@ -7,6 +7,8 @@ const BASE_URL = 'https://360zyzz.com';
 
 const entries = new Map<string, CatalogEntry>([
     ['tv:211288:1', { id: 65522, title: '寻踪者 第一季', year: '2024' }],
+    ['tv:211288:3', { id: 83177, title: '寻踪者第三季', year: '2025' }],
+    ['tv:244447:1', { id: 82134, title: '狩猎之妻第一季', year: '2025' }],
     [
         'movie:566525',
         {
@@ -40,7 +42,8 @@ export class Resource360Provider extends MacCmsVodProvider {
                 player: '360zy',
                 origins: [
                     'https://vod.guoluche.com',
-                    'https://vod1.maowushi.com'
+                    'https://vod1.maowushi.com',
+                    'https://vod.360zyx.vip'
                 ],
                 entries
             },

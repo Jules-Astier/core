@@ -198,7 +198,7 @@ Runtime providers discovered: 46
 - `hdfilmcehennemi` — Historical provider provenance only; current domain and output absent; authorized seed URLs needed
 - `hdfilme` — No authorized current movie and episode pair; authorized seed URLs needed
 - `hianime` — TV-animation adapter requires exact title and complete TMDB numbering.; Provider/browser/TV acceptance pending; public upstream URLs may expire.; Only known ZokoAnime/MegaPlay players and dramahot.top media hosts supported.
-- `hongniu` — Reviewed catalog mappings cover Discovery, Tracker season 2 and Shang-Chi. Packaged Saucy playback is pending.
+- `hongniu` — Only reviewed movie and season mappings are exposed. Packaged Saucy playback is pending.
 - `hydravip` — TV-only adapter depends on TMDB and an isolated public player service, which relays Shegu HLS.; Staged Saucy verified 1080p HLS and decoded frames for Stick S2E5 and Chicago Fire S1E1.
 - `hyper` — The public profile returns progressive MP4. MovieBox paths may share its upstream.
 - `kurage` — Obfuscated multi-service mapping and unsupported MKV claims require authorized seeds; authorized seed URLs needed
@@ -224,7 +224,7 @@ Runtime providers discovered: 46
 - `primesrc` — Rivals metadata lists ten host candidates, but link-resolution endpoints return Cloudflare challenges.; authorized seed URLs needed
 - `pstream` — 321movies sourcepack-pstream upstream returned HTTP 404 for Rivals S1E1. Primary provider identity is unverified.; authorized seed URLs needed
 - `redeflix` — No attributable maintained primary identity; authorized seed URLs needed
-- `resource360` — Reviewed catalog mappings cover Tracker season 1, Shang-Chi and The Man with the Bag. Packaged Saucy playback is pending.
+- `resource360` — Only reviewed movie and season mappings are exposed. Packaged Saucy playback is pending.
 - `rivestream` — 321movies sourcepack-rivestream repeats the Slowcloud transports already supplied by VidZee. Other returned transports could not be reached.
 - `sinewix` — Archived provider code only; no current origin; authorized seed URLs needed
 - `sktorrent` — Not compatible with current HTTPS playback contract

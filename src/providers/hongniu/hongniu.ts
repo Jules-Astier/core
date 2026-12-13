@@ -7,6 +7,9 @@ const BASE_URL = 'https://www.hongniuzy2.com';
 
 // The catalog has no TMDB IDs. Match reviewed titles and seasons by catalog ID.
 const entries = new Map<string, CatalogEntry>([
+    ['tv:1403:1', { id: 13647, title: '神盾局特工 第一季', year: '2013' }],
+    ['tv:63639:1', { id: 75095, title: '苍穹浩瀚 第一季', year: '2015' }],
+    ['tv:63639:6', { id: 75294, title: '苍穹浩瀚 第六季', year: '2021' }],
     [
         'tv:67198:1',
         { id: 27334, title: '星际迷航：发现号 第一季', year: '2017' }
@@ -28,9 +31,19 @@ const entries = new Map<string, CatalogEntry>([
         { id: 88155, title: '星际迷航：发现号 第五季', year: '2024' }
     ],
     ['tv:211288:2', { id: 98382, title: '寻踪者 第二季', year: '2024' }],
+    ['tv:211288:3', { id: 119640, title: '寻踪者第三季', year: '2025' }],
     [
         'movie:566525',
         { id: 66852, title: '尚气与十环传奇', year: '2021', movieLabel: '正片' }
+    ],
+    [
+        'movie:1137888',
+        {
+            id: 201591,
+            title: '丢失的圣诞礼物',
+            year: '2026',
+            movieLabel: '正片'
+        }
     ]
 ]);
 
